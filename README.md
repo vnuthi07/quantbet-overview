@@ -4,31 +4,28 @@ Quantitative research on sports prediction markets. I model matches, compare my 
 
 Built by Varish Nuthi at 00Capital.
 
-> **Where it stands (Nov 13, 2026).** I don't have an edge I can prove, and this repo says so on purpose. My football model has not beaten the market on the holdout I trust most. My MMA model clearly beats a ratings-only baseline but hasn't been tested against market odds yet. Live paper trading started this month, and nothing gets real money until a test I wrote before collecting data says it should.
+> **Where it stands (Dec 12, 2026).** I don't have an edge I can prove, and this repo says so on purpose. My World Cup bets came out roughly break-even, and when I measured them properly against Pinnacle's closing line the average was +0.18pp, with a confidence interval that includes zero. My football model has not beaten the market on the holdout I trust most. My MMA model clearly beats a ratings-only baseline but hasn't been tested against market odds yet. Nothing gets more real money until a test I wrote before collecting data says it should.
 
 ## At a glance
 
 | | Result |
 |---|---|
-| WC2026 knockout bets (real money, $100 bankroll) | 26 bets, 13W-13L, **+$4.04** on $64.48 staked (6.3%). Only 3 were model bets |
-| Football model, 4 past tournaments (211 matches) | Log-loss 1.143 vs 1.099 for guessing 1/3 each. One match where the model gave 0% explains the gap: 1.017 without it |
+| WC2026 knockout bets (real money, Kalshi) | 26 positions, 12W-14L after reconciling every row against Kalshi's fill history. About $60 staked, about +$4. Roughly break-even |
+| Closing line value on those bets (Dec 2026 backfill) | +0.18pp vs Pinnacle's close (n = 19, 95% CI -0.65 to +1.06). -0.20pp vs Kalshi's own close (n = 22). No measurable edge |
+| Football model, 4 past tournaments (WC2018, WC2022, Euro 2024, Copa 2024) | Pooled log-loss 1.145 before recalibration, 1.020 after tournament-specific recalibration. Guessing 1/3 each scores about 1.099 |
 | Premier League model vs Pinnacle closing line (81-match holdout) | Market **1.0065**, my model 1.0301. The market wins |
 | MMA win model (5,497 walk-forward fights, 2012-2026) | Log-loss 0.657 raw vs 0.689 for ratings-only (coin flip is 0.693). 61% accuracy |
 | Live paper trading, EPL + MMA | Running since Nov 11, 2026. 26 signals logged as of Nov 12, none settled, $0 staked by design |
 
 Lower log-loss is better. Full tables, caveats, and the raw logs are in [RESULTS.md](RESULTS.md) and [assets/](assets/).
 
-![WC2026 cumulative P&L](assets/charts/wc2026_equity_curve.png)
-
-![Football backtests](assets/charts/backtest_logloss.png)
-
 ![MMA walk-forward log-loss by year](assets/charts/mma_walkforward_by_year.png)
 
 ## What I took from it
 
-- **26 bets prove nothing.** I finished slightly up, but only 3 of the 26 were bets the model told me to make. 12 were my own calls and lost $5.63. The honest read is that the sample says almost nothing about the model.
+- **26 bets prove nothing.** I finished roughly even. The closing-line test is the better read, and it says I didn't beat the market either.
 - **The benchmark is the market, not accuracy.** A model that copies the market has no edge. The repeatable edge I'm testing is line-shopping: buy on Kalshi or Polymarket when the price, after fees, is below what Pinnacle says the outcome is worth. On the Premier League holdout the market beat my model, so the model is a reference, not the thing I bet on.
-- **I fixed my measurement before trusting any number.** My first version logged the entry price as the "closing" price, which makes closing line value always read zero. Now every signal is snapshotted every minute near kickoff, and the closing line is the last fresh snapshot before the match starts.
+- **I fixed my measurement before trusting any number.** My first version logged the entry price as the "closing" price, which makes closing line value always read zero. Now every signal is snapshotted every minute near kickoff, and the closing line is the last fresh snapshot before the match starts. In December I went back and measured the World Cup bets properly against historical Pinnacle closes (details in [RESULTS.md](RESULTS.md#2-closing-line-value-dec-2026-backfill)).
 - **A huge "edge" is a bug until proven otherwise.** In my tournament backtests the model disagreed with the market by more than 80% on average. That is the model being wrong about the market, not me finding money. Anything over 20% EV is flagged as an artifact and staked at zero.
 
 ## How it works
@@ -48,15 +45,15 @@ The model layer (Dixon-Coles plus LightGBM for football, Glicko-2 plus logistic 
 | [METHODOLOGY.md](METHODOLOGY.md) | How the system works and the rules it runs on |
 | [RESULTS.md](RESULTS.md) | Every result, with sample sizes and caveats |
 | [CHANGELOG.md](CHANGELOG.md) | What changed and when |
-| [assets/](assets/) | Trade log, backtest logs, metrics, and charts |
+| [assets/](assets/) | Raw logs, MMA metrics, and the MMA chart |
 | [sample-code/](sample-code/) | Runnable excerpts: de-vig and Kelly sizing, the market-implied score grid, Glicko-2 |
-| [scripts/build_charts.py](scripts/build_charts.py) | Rebuilds every chart and `summary.json` from the raw logs |
+| [scripts/build_charts.py](scripts/build_charts.py) | Rebuilds the MMA chart from `assets/metrics/mma_backtest.json` |
 
 The full engine is private. `sample-code/` runs on its own (`pip install numpy scipy && python demo.py`).
 
 ## Stack
 
-Python (pandas, NumPy, SciPy, scikit-learn, LightGBM), FastAPI, Next.js and Tailwind for the dashboard, pytest (279 tests). Data from Kalshi, Polymarket, The Odds API and UFC Stats. The system never places orders. It only produces signals.
+Python (pandas, NumPy, SciPy, scikit-learn, LightGBM), FastAPI, pytest. The dashboard started in Streamlit and is being rebuilt in Next.js. Data from Kalshi, Polymarket, The Odds API and UFC Stats. The system never places orders. It only produces signals.
 
 ## Status
 

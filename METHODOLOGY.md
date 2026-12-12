@@ -99,7 +99,7 @@ These were fixed in config before the live data existed, so I can't move the goa
 
 - `leagues watch` is the single producer. It polls, writes snapshots and the ledger, and atomically writes `latest_board.json`.
 - A read-only FastAPI service serves that file. No route calls The Odds API or places an order, and it binds to localhost.
-- A Next.js dashboard consumes the API.
+- A Next.js dashboard that reads from the API is in progress, replacing the original Streamlit one.
 - All writes go through one module with atomic writes, locks and retries, and each poll has a 90-second watchdog.
 
 ## 12. Known limits

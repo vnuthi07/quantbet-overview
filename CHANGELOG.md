@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12
+- Reconciled all 26 World Cup positions against Kalshi's fill history. The corrected record is 12W-14L, about $60 staked, about +$4.
+- Backfilled closing line value for those bets against historical Pinnacle closes: +0.18pp (n = 19, 95% CI -0.65 to +1.06). Added the results to RESULTS.md.
+
 ## 2026-11-13
 - Published this overview repo: methodology, results, logs, charts, and runnable sample code. The working engine stays private.
 
@@ -12,7 +16,7 @@ League engine, dashboard and MMA, built over a few days starting Nov 11.
 - Added snapshot logging with a 15-minute staleness limit, adaptive polling, a closing line taken from the last fresh snapshot, and order-book depth.
 - Added the pre-set verdict rule (CONTINUE, STOP, INSUFFICIENT DATA) and the graduation gate: 150 settled signals and a bootstrap CI on CLV above zero.
 - Hardened the watcher: atomic writes, file locks, retries, and a 90-second watchdog per poll.
-- Replaced the Streamlit dashboard with FastAPI (read-only, localhost) and Next.js.
+- Added a read-only FastAPI layer (localhost) and started a Next.js dashboard to replace the Streamlit one.
 - Built the MMA module: Glicko-2 ratings with inactivity and weight-change uncertainty, a logistic win model on 18 pre-fight features, a method-of-victory model, and a walk-forward backtest over 5,497 fights.
 - Began live paper trading for the Premier League and MMA.
 - Fixed a gap-backfill bug where quiet candlestick periods were treated as no ask, and a Kalshi parser that rejected every EPL market.
@@ -21,7 +25,7 @@ League engine, dashboard and MMA, built over a few days starting Nov 11.
 ## 2026-07
 World Cup 2026 knockout trading.
 
-- Placed 26 real bets from the Round of 32 to the semi-final (13W-13L, +$4.04 on $64.48 staked).
+- Placed 26 real bets from the Round of 32 to the semi-final. (My July log said 13W-13L; the December reconciliation corrected it to 12W-14L.)
 - Added the Kelly sizing and result-logging commands, and a rule that discretionary bets stay out of the performance log.
 - Found that my CLV logger treated the entry price as the closing price, so it always read zero. Flagged it, then rebuilt the measurement in November.
 - Ran leak-free backtests on WC2018, WC2022, Euro 2024 and Copa America 2024.
